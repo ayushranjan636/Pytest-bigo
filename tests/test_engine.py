@@ -108,14 +108,29 @@ def test_args_with_keywords():
 def test_result_to_dict_is_json_ready():
     import json
 
-    r = measure(lambda n: sum(range(n)), **FAST)
+    r = _fake_result("n")
+    r.times = [1e-6, 2e-6, 3e-6, 4e-6, 5e-6]
+    r.seconds = 0.01
     d = r.to_dict()
     json.dumps(d)
-    assert d["complexity"] in {"n", "n log n"}
-    assert d["sizes"] == FAST["sizes"]
-    assert d["ranking"][0]["class"] == r.fit.label
+    assert d["complexity"] == "n"
+    assert d["sizes"] == [100, 200, 400, 800, 1600]
+    assert [f["error"] for f in d["ranking"]] == sorted(f["error"] for f in d["ranking"])
+    assert any(f["class"] == r.fit.label for f in d["ranking"])
     assert d["attempts"] == 1
-    assert d["seconds"] > 0
+    assert d["seconds"] == 0.01
+
+
+def test_select_prefers_simpler_class_when_fits_are_close():
+    # This is intentional: a more complex class must be meaningfully better,
+    # not merely the lowest-error fit on a noisy machine.
+    linear = classes.LINEAR
+    nlogn = classes.LINEARITHMIC
+    fits = [
+        m.Fit(cls=linear, a=0.0, b=1.0, error=0.10),
+        m.Fit(cls=nlogn, a=0.0, b=1.0, error=0.09),
+    ]
+    assert select(fits).cls is linear
 
 
 def test_small_calls_warn_about_overhead():
