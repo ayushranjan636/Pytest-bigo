@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pytest-bigo"
+version = "1.0.0"
+description = "Catch algorithmic complexity regressions (O(n) -> O(n^2)) in your pytest suite."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Ayush Ranjan", email = "ayushranjan636@users.noreply.github.com" }]
+keywords = ["pytest", "big-o", "complexity", "performance", "benchmark", "regression", "testing"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Operating System :: OS Independent",
+  "Typing :: Typed",
+  "Topic :: Software Development :: Testing",
+  "Topic :: System :: Benchmark",
+]
+dependencies = ["pytest>=7.0"]
+
+[project.optional-dependencies]
+dev = ["pytest-cov>=5", "pytest-xdist>=3", "ruff>=0.6", "mypy>=1.10", "build", "twine", "pre-commit"]
+
+[project.urls]
+Homepage = "https://github.com/ayushranjan636/Pytest-bigo"
+Documentation = "https://github.com/ayushranjan636/Pytest-bigo/blob/main/docs/USAGE.md"
+Changelog = "https://github.com/ayushranjan636/Pytest-bigo/blob/main/CHANGELOG.md"
+Issues = "https://github.com/ayushranjan636/Pytest-bigo/issues"
+
+[project.scripts]
+bigo = "pytest_bigo.cli:main"
+
+# This entry point is what makes pytest load the plugin automatically.
+[project.entry-points.pytest11]
+bigo = "pytest_bigo.plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pytest_bigo"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "docs", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p pytester --strict-markers"
+
+[tool.coverage.run]
+source = ["pytest_bigo"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "C4", "PIE", "RET"]
+ignore = [
+  "PLR0913",  # public APIs take many keyword options by design
+  "PLR2004",  # numeric thresholds are documented where they are used
+  "PLR0912", "PLR0915", "PLR0911",
+  "E731",     # lambdas as small input factories are idiomatic here
+  "RUF001", "RUF002", "RUF003",  # unicode in docs (e.g. superscripts) is intended
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLC0415", "B018", "PLR0917", "PLW0108"]
+"examples/*" = ["T201"]
+
+[tool.mypy]
+python_version = "3.12"  # numpy stubs (pulled in via pytest) need 3.12 syntax; ruff + CI cover 3.10
+strict = true
+warn_unreachable = true
+files = ["src/pytest_bigo"]
+
